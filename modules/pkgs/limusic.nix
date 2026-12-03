@@ -5,12 +5,12 @@
 
 let
   pname = "limusic";
-  version = "1.3.0";
+  version = "1.4.1";
 
   src = pkgs.fetchurl {
     url = "https://github.com/SimoHypers/limusic/releases/download/v${version}/limusic_${version}_amd64.AppImage";
     # SHA-256 published in the GitHub release asset metadata (no prefetch needed).
-    hash = "sha256-skhW7OeTMN06Y/WvI5Tm+Dja50rtxh42d0Q96Qwrc4c=";
+    hash = "sha256-sN96kSnmSNsEH395ovKMybORSQPwYqBwU/z8r0FS/DA=";
   };
 
   appimageContents = pkgs.appimageTools.extract {

@@ -9,7 +9,6 @@ with pkgs;
 
   # Development
   gh
-  acli
   gh-dash
   watchman
   postgresql
