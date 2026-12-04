@@ -33,8 +33,6 @@
 
     zen-browser.url = "github:0xc000022070/zen-browser-flake";
 
-    vicinae.url = "github:vicinaehq/vicinae";
-
     qylock = {
       url = "github:Darkkal44/qylock";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -42,11 +40,6 @@
 
     omashell = {
       url = "github:shahidshabbir-se/omashell";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    vicinae-extensions = {
-      url = "github:vicinaehq/extensions";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -73,7 +66,6 @@
       nix-darwin,
       nix-homebrew,
       zen-browser,
-      vicinae,
       qylock,
       herdr,
       ...
@@ -256,7 +248,6 @@
             ./configuration.nix
             { networking.hostName = hostName; }
 
-            vicinae.nixosModules.default
             qylock.nixosModules.default
             home-manager.nixosModules.home-manager
 
@@ -264,7 +255,6 @@
               inherit device;
               homeFile = ./hosts/nix/home.nix;
               extraSharedModules = [
-                vicinae.homeManagerModules.default
                 inputs.omashell.homeManagerModules.default
               ];
             })

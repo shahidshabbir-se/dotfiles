@@ -90,7 +90,6 @@ in
     (import ./icons.nix {
       inherit homeDirectory workspaceDirectory dotfilesDirectory;
     })
-    (import ./vicinae.nix { inherit inputs system; })
     (import ./theme.nix { inherit theme gtkThemePackage; })
   ]
   ++ lib.optional (multiplexer == "herdr") ../../modules/herdr.nix;

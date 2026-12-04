@@ -21,14 +21,10 @@ in
     awww
     mpvpaper
 
-    # Launcher / Menus
-    wofi
-
     wf-recorder
     tesseract
 
     # Clipboard
-    cliphist
     wl-clipboard
 
     # Color picker

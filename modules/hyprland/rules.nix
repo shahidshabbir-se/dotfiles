@@ -16,12 +16,13 @@ let
     "omashell-calendar"
     "omashell-bluetooth"
     "omashell-audio"
-    "vicinae"
   ];
 
   layerRuleNoAnimNamespaces = [
     "logout_dialog"
-    "vicinae"
+    # The launcher and the clipboard picker animate their own cards.
+    "omashell-launcher"
+    "omashell-clipboard"
   ];
 
   blurLayerRule = namespace: {
