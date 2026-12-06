@@ -228,11 +228,11 @@
         "omasnap-src": "omasnap-src"
       },
       "locked": {
-        "lastModified": 1796365440,
-        "narHash": "sha256-s/ap9YoOe4k40Q621b9HxlWc7WA9E8t9aaaL3T7utcY=",
+        "lastModified": 1796390251,
+        "narHash": "sha256-FxssrYCXl6gEcr3IpKHBeGry6OOkroLiVzet3hPjDhE=",
         "owner": "shahidshabbir-se",
         "repo": "omashell",
-        "rev": "a8c1eaa587eb614c51f5c0a1331f2b0f7ea97139",
+        "rev": "3e7c723f01415be8a9a5d28117f5d9e6fd9c309e",
         "type": "github"
       },
       "original": {
