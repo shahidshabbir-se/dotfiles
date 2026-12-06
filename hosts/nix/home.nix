@@ -232,6 +232,8 @@ in
     zoxide = import ../../modules/zoxide.nix;
     atuin = import ../../modules/atuin.nix {
       inherit pkgs;
+      # Use the systemd user socket instead of a temporary socket under /tmp.
+      managedDaemon = true;
     };
     ghostty = import ../../modules/ghostty.nix {
       inherit

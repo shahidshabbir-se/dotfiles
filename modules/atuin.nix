@@ -8,10 +8,12 @@
 
 {
   pkgs ? null,
+  managedDaemon ? false,
 }:
 {
   enable = true;
   package = pkgs.atuin;
+  daemon.enable = managedDaemon;
 
   # ───────────────────────────────────────────────
   # ▶ Zsh Integration
@@ -36,7 +38,7 @@
 
     daemon = {
       enabled = true;
-      autostart = true;
+      autostart = !managedDaemon;
     };
 
     threads.capture = true;
