@@ -121,6 +121,11 @@ in
         import ../../modules/pkgs/limusic.nix {
           inherit pkgs lib;
         }
+      )
+      ++ lib.optional (multiplexer == "herdr") (
+        import ../../modules/pkgs/herdr-desktop.nix {
+          inherit pkgs lib;
+        }
       );
 
     file = {

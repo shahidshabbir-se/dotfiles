@@ -42,6 +42,9 @@ in
 
     packages = (import ../../modules/pkgs/common.nix { inherit pkgs; }) ++ ([
       inputs.home-manager.packages.${pkgs.system}.home-manager
+      (import ../../modules/pkgs/herdr-desktop.nix {
+        inherit pkgs lib;
+      })
     ]);
     # activation.setWallpaper = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     #   echo "Setting macOS wallpaper to ${wallpaperPath}"
