@@ -72,6 +72,7 @@ in
     dconf.enable = true;
     nix-ld.enable = true;
     zsh.enable = true;
+    zsh.enableGlobalCompInit = false;
     gamemode.enable = true;
 
     # Provides Steam's FHS runtime for Proton/umu pressure-vessel.
