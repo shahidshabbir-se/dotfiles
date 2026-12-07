@@ -43,6 +43,13 @@ let
 
   windowRules = [
     {
+      name = "zen-little-zen-float";
+      match.initial_class = "^zen-beta$";
+      match.initial_title = "^Little Zen$";
+      float = true;
+    }
+
+    {
       name = "yazi-float";
       match.title = "^(yazi)$";
       float = true;

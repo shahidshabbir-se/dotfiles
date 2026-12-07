@@ -9,7 +9,6 @@ let
 
   src = pkgs.fetchurl {
     url = "https://github.com/SimoHypers/limusic/releases/download/v${version}/limusic_${version}_amd64.AppImage";
-    # SHA-256 published in the GitHub release asset metadata (no prefetch needed).
     hash = "sha256-RutvHVnzA6bzR9mCs/8pHlctHFvbxXEYXGjp0tIlXtQ=";
   };
 

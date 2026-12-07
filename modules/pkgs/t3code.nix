@@ -4,7 +4,7 @@
 }:
 
 let
-  version = "0.1.11";
+  version = "0.1.13";
   pname = "t3code";
 
   desktopEntry = pkgs.writeText "t3code.desktop" ''
@@ -30,7 +30,7 @@ pkgs.stdenv.mkDerivation {
     # NOTE: upstream names the stable AppImage without the version; the tag in
     # the URL is what pins the release.
     url = "https://github.com/pingdotgg/t3code/releases/download/v${version}/T3-Code-x86_64.AppImage";
-    sha256 = "sha256-i6oGp7uqP3KdaUZvshHtcAbWpuTYALns2s2DH9FoaxQ=";
+    sha256 = "sha256-2sG76ek8Gl+wlCMyvvqZhZf2oIYjKod2bvXYI1pE9W0=";
     name = "t3code-${version}.AppImage";
   };
 

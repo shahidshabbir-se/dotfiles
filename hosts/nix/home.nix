@@ -37,7 +37,7 @@ let
   dotfileLink = path: mkOutOfStoreSymlink "${dotfilesDirectory}/${path}";
 
   # Music player: "spotify" | "limusic" | null (or "nil")
-  musicPlayer = "limusic";
+  musicPlayer = "nil";
 
   # Terminal multiplexer: "herdr" | "tmux" | null (or "nil")
   multiplexer = "herdr";
@@ -121,12 +121,12 @@ in
         import ../../modules/pkgs/limusic.nix {
           inherit pkgs lib;
         }
-      )
-      ++ lib.optional (multiplexer == "herdr") (
-        import ../../modules/pkgs/herdr-desktop.nix {
-          inherit pkgs lib;
-        }
       );
+    # ++ lib.optional (multiplexer == "herdr") (
+    #   import ../../modules/pkgs/herdr-desktop.nix {
+    #     inherit pkgs lib;
+    #   }
+    # );
 
     file = {
       ".hidden".text = ''

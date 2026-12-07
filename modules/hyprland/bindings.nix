@@ -46,32 +46,6 @@ let
     fi
   '';
 
-  altTab = pkgs.writeShellScript "hypr-alt-tab" ''
-    set -eu
-
-    dir="''${1:-next}"
-    jq="${pkgs.jq}/bin/jq"
-
-    ws="$(hyprctl -j activeworkspace)" || exit 0
-    count="$(printf '%s' "$ws" | $jq -r '.windows')"
-    wsid="$(printf '%s' "$ws" | $jq -r '.id')"
-
-    if [ "$count" -gt 1 ]; then
-      hyprctl dispatch cyclenext "$dir"
-      exit 0
-    fi
-
-    target="$(hyprctl -j clients | $jq -r --argjson cur "$wsid" --arg dir "$dir" '
-      [ .[] | select(.workspace.id >= 0 and .workspace.id != $cur and .focusHistoryID >= 0) ]
-      | sort_by(.focusHistoryID)
-      | if length == 0 then "" elif $dir == "prev" then .[-1].address else .[0].address end
-    ')"
-
-    [ -n "$target" ] && hyprctl dispatch focuswindow "address:$target"
-
-    exit 0
-  '';
-
   exitScript = pkgs.writeShellScript "exit.sh" ''
     if env -u GTK_THEME zenity --question --title="Exit Hyprland" --text="Do you wish to exit?"; then
       hyprctl -i 0 dispatch exit
@@ -121,8 +95,6 @@ let
     (modShell "SPACE" "omashell ipc call omashell toggleLauncher")
     (shell (key "ALT + C") "omashell ipc call omashell toggleClipboard")
     (modShell "TAB" "omashell ipc call omashell toggleNotifications")
-    (shell (key "ALT + TAB") "${altTab} next")
-    (shell (key "ALT + SHIFT + TAB") "${altTab} prev")
 
     # Dictation (Hex; Hyprland needs its own bind for Wayland)
     (plain (key "ALT + SPACE") (lua ''hl.dsp.global("anomaly.hex:dictation")''))
@@ -228,4 +200,17 @@ let
 in
 {
   wayland.windowManager.hyprland.settings.bind = mainBindings;
+
+  # Hyprshell owns Alt+Tab and Alt+Shift+Tab, selecting on Alt release.
+  services.hyprshell = {
+    enable = true;
+    systemd.target = "graphical-session.target";
+    settings = {
+      version = 4;
+      windows.switch = {
+        modifier = "alt";
+        key = "Tab";
+      };
+    };
+  };
 }
