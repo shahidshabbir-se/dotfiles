@@ -439,7 +439,11 @@ in
     openssh.enable = true;
     tailscale = {
       enable = true;
-      extraSetFlags = [ "--operator=shahid" ];
+      openFirewall = true;
+      extraSetFlags = [
+        "--operator=shahid"
+        "--ssh"
+      ];
     };
 
     # Pick only one of the below networking options.
