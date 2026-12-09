@@ -319,9 +319,10 @@ in
   };
 
   networking = {
-    firewall.allowedTCPPorts = [ 4096 ];
+    firewall.trustedInterfaces = [ "tailscale0" ];
+
     networkmanager.enable = true;
-    networkmanager.plugins = [ pkgs.networkmanager-openvpn ];
+    # networkmanager.plugins = [ pkgs.networkmanager-openvpn ];
   };
   boot = {
     consoleLogLevel = 3;
