@@ -1,86 +1,56 @@
-{
-  pkgs,
-  lib ? pkgs.lib,
-}:
+{ pkgs }:
 
 let
-  version = "0.1.13";
-  pname = "t3code";
-
-  desktopEntry = pkgs.writeText "t3code.desktop" ''
-    [Desktop Entry]
-    Name=T3 Code
-    Comment=T3 Code desktop build
-    GenericName=Text Editor
-    Exec=t3code %U
-    Icon=t3code
-    Type=Application
-    Terminal=false
-    StartupNotify=true
-    StartupWMClass=T3 Code (Alpha)
-    Categories=Development;
-    MimeType=text/plain;inode/directory;
-  '';
-
+  inherit (pkgs) lib;
+  appId = "com.t3tools.T3Code";
 in
-pkgs.stdenv.mkDerivation {
-  inherit pname version;
+pkgs.stdenv.mkDerivation (finalAttrs: {
+  pname = "t3code";
+  version = "0.1.15";
 
   src = pkgs.fetchurl {
-    # NOTE: upstream names the stable AppImage without the version; the tag in
-    # the URL is what pins the release.
-    url = "https://github.com/pingdotgg/t3code/releases/download/v${version}/T3-Code-x86_64.AppImage";
-    sha256 = "sha256-2sG76ek8Gl+wlCMyvvqZhZf2oIYjKod2bvXYI1pE9W0=";
-    name = "t3code-${version}.AppImage";
+    url = "https://github.com/pingdotgg/t3code/releases/download/v${finalAttrs.version}/T3-Code-${finalAttrs.version}-amd64.deb";
+    hash = "sha256-1sWxK5jcefalft9J9BTH0VFnEC2ih7wlagvwg+AWvYU=";
   };
 
   nativeBuildInputs = with pkgs; [
     autoPatchelfHook
-    makeWrapper
-    squashfsTools
+    dpkg
+    makeBinaryWrapper
   ];
 
   buildInputs = with pkgs; [
     alsa-lib
-    at-spi2-atk
     at-spi2-core
-    atk
     cairo
     cups
     dbus
-    dbus-glib
     expat
     fontconfig
     freetype
     gdk-pixbuf
     glib
     gtk3
-    libdbusmenu-gtk3
     libdrm
     libGL
     libnotify
     libsecret
-    libuuid
+    libx11
+    libxcb
+    libxcomposite
+    libxdamage
+    libxext
+    libxfixes
     libxkbcommon
+    libxkbfile
+    libxrandr
+    libxshmfence
     mesa
     nspr
     nss
     pango
+    stdenv.cc.cc.lib
     systemd
-    libx11
-    libxcb
-    libxcomposite
-    libxcursor
-    libxdamage
-    libxext
-    libxfixes
-    libxi
-    libxrandr
-    libxrender
-    libxscrnsaver
-    libxshmfence
-    libxtst
-    libxkbfile
     zlib
   ];
 
@@ -89,53 +59,53 @@ pkgs.stdenv.mkDerivation {
     "libvips-cpp.so.8.17.3"
   ];
 
-  dontUnpack = true;
+  unpackPhase = ''
+    runHook preUnpack
+    dpkg-deb --extract "$src" .
+    runHook postUnpack
+  '';
+
   dontConfigure = true;
   dontBuild = true;
 
   installPhase = ''
     runHook preInstall
 
-    mkdir -p $out/opt/t3code
+    app="$out/opt/t3code"
+    mkdir -p "$out/opt" "$out/share"
+    mv 'opt/T3 Code (Beta)' "$app"
+    cp -r usr/share/{applications,icons} "$out/share/"
 
-    # Extract the AppImage squashfs
-    offset=$(LC_ALL=C readelf -h "$src" | awk 'NR==13{e_shoff=$5} NR==18{e_shentsize=$5} NR==19{e_shnum=$5} END{print e_shoff+e_shentsize*e_shnum}')
-    unsquashfs -offset "$offset" -dest $out/opt/t3code $src
+    launcher="$out/bin/t3code-desktop"
+    commonArgs=(
+      --prefix PATH : ${lib.makeBinPath (with pkgs; [ codex gh git ])}
+      --set-default T3CODE_CLOUDFLARED_PATH ${lib.getExe pkgs.cloudflared}
+      --set-default T3CODE_RESOURCE_MONITOR_PATH "$app/resources/resource-monitor/t3-resource-monitor"
+      --set-default T3CODE_TELEMETRY_ENABLED false
+    )
+    makeWrapper "$app/t3code" "$launcher" "''${commonArgs[@]}" \
+      --set-default T3CODE_DESKTOP_LAUNCHER_PATH "$launcher"
+    ln -s t3code-desktop "$out/bin/t3code"
+    makeWrapper "$app/t3code" "$out/bin/t3" "''${commonArgs[@]}" \
+      --set ELECTRON_RUN_AS_NODE 1 \
+      --add-flags "$app/resources/app.asar/apps/server/dist/bin.mjs"
 
-    # Wrap the Electron binary
-    mkdir -p $out/bin
-
-    makeWrapper $out/opt/t3code/t3code $out/bin/t3code \
-      --set ELECTRON_OZONE_PLATFORM_HINT "wayland" \
-      --set OZONE_PLATFORM "wayland" \
-      --run 'export PATH="$HOME/.local/bin:$PATH"' \
-      --add-flags "--ozone-platform=wayland" \
-      --add-flags "--disable-features=WaylandWpColorManagerV1,WaylandColorManagement" \
-      --add-flags "--force-color-profile=srgb" \
-      --add-flags "--enable-features=WaylandLinuxDrmSyncobj" \
-      --add-flags "--no-sandbox"
-
-    # Desktop entry
-    mkdir -p $out/share/applications
-    cp ${desktopEntry} $out/share/applications/t3code.desktop
-
-    # Icon
-    mkdir -p $out/share/pixmaps
-
-    icon=$(find $out/opt/t3code -type f -name t3code.png -print -quit)
-
-    if [ -n "$icon" ]; then
-      cp "$icon" $out/share/pixmaps/t3code.png
-    fi
+    icons="$out/share/icons/hicolor"
+    for icon in "$icons"/*/apps/t3code.png; do
+      ln -s t3code.png "''${icon%/*}/${appId}.png"
+    done
+    # Match the Wayland app ID and avoid relying on the icon theme lookup.
+    substituteInPlace "$out/share/applications/t3code.desktop" \
+      --replace-fail 'Exec="/opt/T3 Code (Beta)/t3code"' "Exec=$launcher" \
+      --replace-fail 'Icon=t3code' "Icon=$icons/512x512/apps/t3code.png"
 
     runHook postInstall
   '';
 
-  meta = with lib; {
-    description = "T3 Code - AI-powered desktop coding app by Ping";
-    homepage = "https://github.com/pingdotgg/t3code";
-    license = licenses.unfree;
+  meta = {
+    inherit (pkgs.t3code.meta) description homepage license;
+    changelog = "https://github.com/pingdotgg/t3code/releases/tag/v${finalAttrs.version}";
+    mainProgram = "t3code-desktop";
     platforms = [ "x86_64-linux" ];
-    mainProgram = "t3code";
   };
-}
+})

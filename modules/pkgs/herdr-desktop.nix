@@ -7,27 +7,27 @@ let
   inherit (pkgs.stdenv) hostPlatform;
   inherit (hostPlatform) system;
 
-  appVersion = "0.1.20";
+  appVersion = "0.1.21";
   coreVersion = "0.1.23";
 
   targets = {
     x86_64-linux = {
       appTarget = "linux-x86_64";
-      appHash = "sha256-1Supe3KzGeBFe8z5dInL6ltjb9v7+OUHMvt9F8K80tQ=";
+      appHash = "sha256-vNUFWyMJJozdnn+ktt36Pjq8XG/7Ez3L5hzqRKSlHTU=";
       coreTarget = "linux-x86_64";
       coreHash = "sha256-wneaGD2NrlGD4Io0krf8sk6V1domOGQoNlqISpwCBm0=";
     };
 
     aarch64-linux = {
       appTarget = "linux-aarch64";
-      appHash = "sha256-3tJ61/weI5MqTblR9Ctrj3kZvVdHf+PL3IovaZIqb/Q=";
+      appHash = "sha256-z19gdynL0qZxQs7q37CAbO8HxzZ+TofcOADlPvuLv6I=";
       coreTarget = "linux-aarch64";
       coreHash = "sha256-fqLUo+0dW4uTMx9yZmqr9uIZ3HPBeRqEq0/0pu+TSD0=";
     };
 
     aarch64-darwin = {
       appTarget = "macos-aarch64";
-      appHash = "sha256-G2dN7LG9S3VfntuUYwbqHqLly4WU/+zB/p8bhAc+fPs=";
+      appHash = "sha256-BZIRwVA2xcca5cjda39ijHh9YM/R0YkxT1DIjWojRdw=";
       coreTarget = "macos-aarch64";
       coreHash = "sha256-QmJ8uTKNGBuAqqgvZOT0BP198S+fjHIyadcgjV6nbQk=";
     };

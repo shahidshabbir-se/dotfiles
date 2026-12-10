@@ -218,16 +218,16 @@ return {
 
         winblend = 0,
 
-        borderchars = {
-          "─",
-          "│",
-          "─",
-          "│",
-          "┌",
-          "┐",
-          "┘",
-          "└",
-        },
+        -- borderchars = {
+        --   "─",
+        --   "│",
+        --   "─",
+        --   "│",
+        --   "┌",
+        --   "┐",
+        --   "┘",
+        --   "└",
+        -- },
 
         color_devicons = true,
         use_less = true,
