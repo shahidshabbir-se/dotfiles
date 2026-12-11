@@ -52,6 +52,13 @@
     nix-homebrew.url = "github:zhaofengli-wip/nix-homebrew";
 
     herdr.url = "github:herdrdev/herdr";
+
+    llm-agents.url = "github:numtide/llm-agents.nix";
+
+    terminal-browser-qa-walk = {
+      url = "github:vedovato/terminal-browser-qa-walk";
+      flake = false;
+    };
   };
 
   # ───────────────────────────────────────────────

@@ -64,6 +64,7 @@ in
     ../../modules/node.nix
     ../../modules/session-paths.nix
     ../../modules/nvim.nix
+    ../../modules/terminal-browser.nix
 
     # Hyprland session
     ../../modules/hyprland/core.nix
