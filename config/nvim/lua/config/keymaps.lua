@@ -70,7 +70,7 @@ end
 map({ "o", "x" }, "iq", smart_quote(true), { expr = true })
 map({ "o", "x" }, "aq", smart_quote(false), { expr = true })
 
--- Herdr & Tmux pane / window navigation
+-- Rex, Herdr & Tmux pane / window navigation
 local function navigate(dir, wincmd)
   return function()
     -- tmux can inherit Herdr's environment; let its plugin handle Vim splits and pane edges.
@@ -83,9 +83,17 @@ local function navigate(dir, wincmd)
     local cur_win = vim.api.nvim_get_current_win()
     vim.cmd("wincmd " .. wincmd)
 
-    -- If window didn't change, we are at an edge: forward to Herdr / tmux
     if vim.api.nvim_get_current_win() == cur_win then
-      if vim.env.HERDR_PANE_ID and vim.env.HERDR_PANE_ID ~= "" then
+      local rex = vim.fn.expand("~/.local/bin/rex")
+      if (vim.env.REX_BLOCK or vim.env.REX_SESSION) and vim.fn.executable(rex) == 1 then
+        vim.system({ rex, "focus-pane", dir }, { text = true }, function(result)
+          if result.code ~= 0 then
+            vim.schedule(function()
+              vim.notify("Rex pane navigation failed: " .. vim.trim(result.stderr or ""), vim.log.levels.WARN)
+            end)
+          end
+        end)
+      elseif vim.env.HERDR_PANE_ID and vim.env.HERDR_PANE_ID ~= "" then
         local herdr = vim.env.HERDR_BIN_PATH
         if not herdr or herdr == "" then
           herdr = "herdr"
