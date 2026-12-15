@@ -12,6 +12,7 @@ let
 
   desktopPackages = with pkgs; [
     chromium
+    (import ./tradecast.nix { inherit pkgs; })
     obsidian
     # anydesk
     # Headless office engine for the docx/xlsx/pptx agent skills (conversion,
