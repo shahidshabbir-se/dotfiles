@@ -16,3 +16,4 @@ vim.opt.undodir = vim.fn.stdpath("state") .. "/undo"
 vim.opt.autoread = true
 vim.opt.wrap = true
 vim.opt.linebreak = true
+vim.opt.title = true

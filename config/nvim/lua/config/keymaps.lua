@@ -84,9 +84,12 @@ local function navigate(dir, wincmd)
     vim.cmd("wincmd " .. wincmd)
 
     if vim.api.nvim_get_current_win() == cur_win then
-      local rex = vim.fn.expand("~/.local/bin/rex")
-      if (vim.env.REX_BLOCK or vim.env.REX_SESSION) and vim.fn.executable(rex) == 1 then
-        vim.system({ rex, "focus-pane", dir }, { text = true }, function(result)
+      local rex = vim.fn.exepath("rex")
+      if rex == "" and vim.env.WSL_DISTRO_NAME then
+        rex = vim.fn.exepath("rex.exe")
+      end
+      if (vim.env.REX_BLOCK or vim.env.REX_SESSION) and rex ~= "" then
+        vim.system({ rex, "focus", dir }, { text = true }, function(result)
           if result.code ~= 0 then
             vim.schedule(function()
               vim.notify("Rex pane navigation failed: " .. vim.trim(result.stderr or ""), vim.log.levels.WARN)
