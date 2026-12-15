@@ -33,7 +33,7 @@ let
     };
   };
 
-  target = targets.${system} or (throw "herdr-desktop: unsupported system ${system}");
+  target = targets.${system} or (throw "herdr-app: unsupported system ${system}");
 
   appSrc = pkgs.fetchurl {
     url = "https://releases.herdr.dev/app/${appVersion}/herdr-app-${target.appTarget}.tar.gz";
@@ -61,7 +61,7 @@ let
   darwinAppPath = "/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin";
 
   meta = with lib; {
-    description = "Herdr desktop app and herdr-core (official prebuilt binaries)";
+    description = "Herdr app and herdr-core (official prebuilt binaries)";
     homepage = "https://herdr.dev";
     license = with licenses; [
       asl20
@@ -74,7 +74,7 @@ let
   };
 
   linux = pkgs.stdenv.mkDerivation {
-    pname = "herdr-desktop";
+    pname = "herdr-app";
     version = appVersion;
 
     src = appSrc;
@@ -142,7 +142,7 @@ let
   };
 
   darwin = pkgs.stdenvNoCC.mkDerivation {
-    pname = "herdr-desktop";
+    pname = "herdr-app";
     version = appVersion;
 
     src = appSrc;

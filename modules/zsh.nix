@@ -165,6 +165,9 @@ in
     source ${dockerAliases}
     source ${omz}/plugins/docker-compose/docker-compose.plugin.zsh
 
+    # Private environment variables and credentials
+    [[ ! -f ~/.secrets ]] || source ~/.secrets
+
     # Prompt configuration
     [[ ! -f ~/.p10k.zsh ]] || source ~/.p10k.zsh
 

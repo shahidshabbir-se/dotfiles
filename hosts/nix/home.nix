@@ -123,11 +123,7 @@ in
           inherit pkgs lib;
         }
       )
-      ++ lib.optional (multiplexer == "herdr") (
-        import ../../modules/pkgs/herdr-desktop.nix {
-          inherit pkgs lib;
-        }
-      );
+      ;
 
     file = {
       ".hidden".text = ''
