@@ -10,6 +10,7 @@
   config,
   pkgs,
   lib,
+  inputs,
   ...
 }:
 
@@ -25,11 +26,45 @@ let
 
   commonPackages = import ../../modules/pkgs/common.nix { inherit pkgs; };
   npmGlobal = "${homeDirectory}/.npm-global";
+
+  initCLIProxyAPI = pkgs.writeShellScript "init-cliproxyapi" ''
+    set -eu
+    export PATH=${lib.makeBinPath [ pkgs.coreutils pkgs.openssl ]}
+    umask 077
+
+    dir="$HOME/.config/cliproxyapi"
+    cfg="$dir/config.yaml"
+    if [ -e "$cfg" ] || [ -L "$cfg" ]; then
+      exit 0
+    fi
+
+    mkdir -p -- "$dir/auth"
+    key=$(openssl rand -hex 32)
+    tmp=$(mktemp "$dir/.config.XXXXXX")
+    trap 'rm -f -- "$tmp"' EXIT
+    cat > "$tmp" <<EOF
+    host: "127.0.0.1"
+    port: 8317
+    auth-dir: "$dir/auth"
+    api-keys:
+      - "$key"
+    remote-management:
+      allow-remote: false
+      secret-key: ""
+    EOF
+    ln -T -- "$tmp" "$cfg" || test -f "$cfg"
+  '';
 in
 {
   imports = [
+    ../../modules/cliproxyapi.nix
     ../../modules/session-paths.nix
   ];
+
+  systemd.user.services.cliproxyapi.Service = {
+    ExecStartPre = "${initCLIProxyAPI}";
+    UMask = "0077";
+  };
 
   nixpkgs.config.allowUnfree = true;
 
@@ -39,19 +74,13 @@ in
 
     packages =
       commonPackages
+      ++ [ inputs.home-manager.packages.${pkgs.stdenv.hostPlatform.system}.home-manager ]
       ++ (with pkgs; [
         bun
-        fastfetch
-        gcc
-        git-filter-repo
-        gnumake
-        ripgrep
         chromium
-        home-manager
         superfile
         neovim
         nodejs_24
-        python3
         unzip
         zip
       ]);
@@ -63,28 +92,11 @@ in
       '';
       "${npmGlobal}/.keep".text = "";
     };
-
-    activation.linkDotfiles = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-      $DRY_RUN_CMD ${pkgs.coreutils}/bin/mkdir -p "${homeDirectory}/.config"
-
-      backup_if_real_path() {
-        target="$1"
-        if [ -e "$target" ] && [ ! -L "$target" ]; then
-          $DRY_RUN_CMD ${pkgs.coreutils}/bin/mv "$target" "$target.backup"
-        fi
-      }
-
-      backup_if_real_path "${homeDirectory}/.config/nvim"
-      # backup_if_real_path "${homeDirectory}/.config/yazi"
-
-      $DRY_RUN_CMD ${pkgs.coreutils}/bin/ln -sfnT "${dotfilesDirectory}/config/nvim" "${homeDirectory}/.config/nvim"
-      # $DRY_RUN_CMD ${pkgs.coreutils}/bin/ln -sfnT "${dotfilesDirectory}/config/yazi" "${homeDirectory}/.config/yazi"
-
-    '';
   };
 
   xdg = {
     enable = true;
+    configFile.nvim.source = mkOutOfStoreSymlink "${dotfilesDirectory}/config/nvim";
   };
 
   programs = {
@@ -111,13 +123,16 @@ in
             browser = "xdg-open";
           }).shellAliases
           // {
-            hms = "~/.nix-profile/bin/home-manager switch -b backup -f ~/dotfiles/hosts/wsl/home.nix";
+            hms = "~/dotfiles/scripts/bootstrap-wsl.sh --linux";
           };
       };
     tmux = import ../../modules/tmux.nix { inherit config pkgs lib; };
     bat = import ../../modules/bat.nix { inherit pkgs lib; };
-    fzf = import ../../modules/fzf.nix { inherit pkgs; };
-    zoxide = import ../../modules/zoxide.nix { inherit pkgs; };
+    fzf = (import ../../modules/fzf.nix { inherit pkgs; }) // {
+      # Atuin owns Ctrl+R in Zsh.
+      historyWidget.zsh.command = "";
+    };
+    zoxide = import ../../modules/zoxide.nix;
     atuin = import ../../modules/atuin.nix { inherit pkgs; };
   };
 }

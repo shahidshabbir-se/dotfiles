@@ -7,7 +7,7 @@
 # https://github.com/shahidshabbir-se/dotfiles
 
 {
-  description = "My NixOS + macOS Configuration Flake";
+  description = "My NixOS, macOS, and WSL configurations";
 
   # ───────────────────────────────────────────────
   # ▶ Inputs
@@ -471,5 +471,16 @@
       };
 
       darwinPackages = self.darwinConfigurations.${darwinHost}.pkgs;
+
+      # ───────────────────────────────────────────────
+      # ▶ WSL: Standalone Home Manager
+      # ───────────────────────────────────────────────
+      homeConfigurations.wsl = home-manager.lib.homeManagerConfiguration {
+        pkgs = nixpkgs.legacyPackages.${systems.linux};
+        extraSpecialArgs = { inherit inputs; };
+        modules = [ ./hosts/wsl/home.nix ];
+      };
+
+      packages.${systems.linux}.home-manager = home-manager.packages.${systems.linux}.home-manager;
     };
 }
